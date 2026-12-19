@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>会社リンク</title>
+<style>
+ body{font-family:-apple-system,sans-serif;background:#111;color:#eee;display:flex;min-height:100dvh;align-items:center;justify-content:center;margin:0}
+ .box{text-align:center;padding:24px;max-width:420px}
+ a.btn{display:block;background:#2f6fed;color:#fff;text-decoration:none;padding:18px;border-radius:12px;font-size:18px;margin:14px 0}
+ a.sub{color:#9ab;font-size:14px}
+ #msg{color:#f88;font-size:14px;min-height:1.2em}
+ input{width:100%;padding:12px;font-size:16px;border-radius:8px;border:1px solid #444;background:#222;color:#eee;box-sizing:border-box}
+</style>
+</head>
+<body>
+<div class="box">
+ <h2>会社リンク</h2>
+ <p id="msg">最新のURLを確認中…</p>
+ <a class="btn" id="simBtn" href="#" style="display:none">会話シミュレーターを開く</a>
+ <a class="sub" id="hubBtn" href="#" style="display:none">デビンカンパニー（本体）を開く</a>
+ <div id="keyForm" style="display:none">
+   <p>入室キーを一度だけ入力（この端末に保存されます）</p>
+   <input id="keyIn" placeholder="入室キー"><br>
+   <a class="btn" href="#" id="saveKey">保存して開く</a>
+ </div>
+</div>
+<script>
+const GIST="50f44a7bb03aa97b41dc2650d0028095";
+function key(){
+  const h=location.hash.match(/k=([A-Za-z0-9]+)/);
+  if(h){localStorage.setItem("hubKey",h[1]);return h[1];}
+  return localStorage.getItem("hubKey")||"";
+}
+(async()=>{
+  const msg=document.getElementById("msg");
+  let base="";
+  try{
+    const r=await fetch("https://api.github.com/gists/"+GIST,{cache:"no-store"});
+    const j=await r.json();
+    base=(j.files["hub-url.txt"].content||"").trim();
+  }catch(e){}
+  if(!base){msg.textContent="今は接続先が見つかりません。PC側が止まっているか、あとで開き直してください。";return;}
+  const k=key();
+  if(!k){msg.textContent="";document.getElementById("keyForm").style.display="block";return;}
+  const sim=document.getElementById("simBtn"),hub=document.getElementById("hubBtn");
+  sim.href=base+"/sim?key="+k; hub.href=base+"/?key="+k;
+  sim.style.display="block";hub.style.display="inline";
+  msg.textContent="最新URLへ接続します…";
+  if(location.hash.indexOf("hub")<0) location.replace(sim.href);
+})();
+document.getElementById("saveKey").onclick=e=>{
+  e.preventDefault();
+  const v=document.getElementById("keyIn").value.trim();
+  if(v){localStorage.setItem("hubKey",v);location.reload();}
+};
+</script>
+</body>
+</html>
